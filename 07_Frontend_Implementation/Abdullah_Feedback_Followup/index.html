@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>EstatesCRM - Follow-ups</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#f5f6fb;color:#1c2540;display:flex;min-height:100vh}
+aside{width:200px;background:#fff;border-right:1px solid #e4e7f1;padding:20px 12px;display:flex;flex-direction:column;gap:6px}
+aside h2{margin:0 0 18px 8px;font-size:18px}.nav{padding:10px 12px;border-radius:8px;font-size:14px;color:#46506b}
+.nav.on{background:#0f2748;color:#fff}.user{margin-top:auto;font-size:13px;padding:8px}.user a{color:#0f2748;cursor:pointer;text-decoration:underline}
+main{flex:1;padding:24px 32px;max-width:980px}h1{margin:0 0 4px;font-size:26px}.sub{color:#6b7490;font-size:14px;margin:0 0 16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pill{font-size:12px;padding:4px 10px;border-radius:99px;background:#fff;border:1px solid #e4e7f1;margin-left:6px}
+button{font:inherit;cursor:pointer;border-radius:8px;padding:9px 14px;font-size:13px;border:1px solid #d5d9e8;background:#fff;color:#1c2540}
+button.p{background:#0f2748;color:#fff;border-color:#0f2748}h3{margin:26px 0 10px;font-size:15px}
+.card{background:#fff;border:1px solid #e4e7f1;border-radius:10px;padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.time{font-weight:700;width:90px;font-size:15px}.info{flex:1;min-width:200px}.name{font-weight:600}.ph{color:#6b7490;font-size:13px;margin-left:6px}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;background:#e9e9ff;color:#3b3bb3;margin-left:6px}.note{font-size:13px;color:#46506b;margin-top:4px}
+.acts{display:flex;gap:8px}.empty{color:#6b7490;font-size:14px;padding:16px}
+.ov{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px}.ov.on{display:flex}
+.modal{background:#fff;border-radius:12px;padding:22px;width:100%;max-width:460px;max-height:92vh;overflow:auto}
+.modal h2{margin:0 0 14px;font-size:18px}label{display:block;font-size:13px;margin:12px 0 4px;color:#46506b}
+select,textarea,input{width:100%;padding:9px;border:1px solid #d5d9e8;border-radius:8px;font:inherit}input[type=radio]{width:auto}
+.opt{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:14px;margin:0;color:#1c2540}.err{color:#c0392b;font-size:13px;margin-top:10px;min-height:16px}
+.hist{margin-top:14px;border-top:1px solid #e4e7f1;padding-top:10px;font-size:13px}.hist div{padding:5px 0;border-bottom:1px dashed #e4e7f1}
+#login{margin:auto;width:340px;background:#fff;padding:28px;border-radius:12px;border:1px solid #e4e7f1}#login h1{font-size:22px}
+</style></head><body>
+<div id="login"><h1>EstatesCRM</h1><p class="sub">Sign in to continue</p>
+<label>Username</label><input id="u" autocomplete="username"><label>Password</label><input id="pw" type="password" autocomplete="current-password">
+<div class="err" id="lerr"></div><button class="p" style="width:100%;margin-top:8px" onclick="login()">Login</button></div>
+<aside id="side" style="display:none"><h2>EstatesCRM</h2><div class="nav">Home</div><div class="nav">Clients</div><div class="nav on">Upcoming Follow-ups</div><div class="nav">Notifications</div>
+<div class="user"><b id="uname"></b><br><small id="urole"></small><br><a onclick="logout()">Log out</a></div></aside>
+<main id="main" style="display:none">
+<div class="top"><div><h1>Upcoming Follow-ups</h1><p class="sub">Scheduled calls ordered by date and time.</p></div>
+<div><span class="pill" id="cToday">Due Today (0)</span><span class="pill" id="cWeek">Upcoming This Week (0)</span></div></div>
+<div class="top"><span class="sub" id="today"></span><button class="p" onclick="openModal()">+ Schedule New Follow-up</button></div>
+<div id="list"></div></main>
+<div class="ov" id="ov"><div class="modal"><h2>Record Call Outcome</h2>
+<label>Customer</label><select id="cust" onchange="loadHist()"></select>
+<label>Call result</label><div id="statuses"></div>
+<label>Notes (optional)</label><textarea id="notes" rows="3"></textarea>
+<label>Follow-up date and time (optional)</label><input type="datetime-local" id="when">
+<div class="err" id="err"></div>
+<div class="acts" style="margin-top:12px"><button class="p" onclick="save()">Save</button><button onclick="closeModal()">Cancel</button></div>
+<div class="hist" id="hist"></div></div></div>
+<script>
+const API="http://127.0.0.1:5000/api";            // Baz's backend
+const ST={"Follow-up":"Follow-up","Not Interested":"Not interested","Interested Call Later":"Interested (call later)","Cannot Afford":"Cannot afford"};
+const $=id=>document.getElementById(id);
+let token=sessionStorage.getItem("token"), me=JSON.parse(sessionStorage.getItem("me")||"null");
+$("statuses").innerHTML=Object.entries(ST).map(([v,t])=>`<label class="opt"><input type="radio" name="st" value="${v}"> ${t}</label>`).join("");
+$("today").textContent="Today: "+new Date().toDateString();
+async function api(path,opt={}){
+  const r=await fetch(API+path,{...opt,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})}});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401&&token){logout();throw new Error("Session expired")}
+  if(!r.ok)throw new Error(d.error||d.msg||"Request failed ("+r.status+")");return d}
+async function login(){
+  try{const d=await api("/login",{method:"POST",body:JSON.stringify({username:$("u").value,password:$("pw").value})});
+    token=d.access_token;me=d.employee;sessionStorage.setItem("token",token);sessionStorage.setItem("me",JSON.stringify(me));start()}
+  catch(e){$("lerr").textContent=e.message==="Failed to fetch"?"Cannot reach the server. Is the backend running?":e.message}}
+function logout(){sessionStorage.clear();token=me=null;location.reload()}
+function start(){
+  $("login").style.display="none";$("side").style.display="flex";$("main").style.display="block";
+  $("uname").textContent=me.name;$("urole").textContent=me.role;load()}
+const at=f=>new Date(f.FollowUpDate.slice(0,10)+"T"+f.FollowUpTime.slice(0,5));
+async function load(){
+  const d=await api("/followups?status=Pending&limit=200&employee_id="+me.id), now=new Date(), list=$("list");
+  const data=d.items.filter(f=>at(f)>now).sort((a,b)=>at(a)-at(b));   // upcoming only, by date then time
+  const day=x=>x.toDateString();
+  $("cToday").textContent=`Due Today (${data.filter(f=>day(at(f))===day(now)).length})`;
+  $("cWeek").textContent=`Upcoming This Week (${data.filter(f=>at(f)-now<7*864e5).length})`;
+  if(!data.length){list.innerHTML='<div class="empty">No upcoming follow-ups.</div>';return}
+  let html="",last="";
+  data.forEach(f=>{const t=at(f),g=day(t)===day(now)?"Today's Scheduled Follow-ups":t.toDateString();
+    if(g!==last){html+=`<h3>${g}</h3>`;last=g}
+    html+=`<div class="card"><div class="time">${t.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}</div><div class="info"><span class="name">${f.ClientName}</span><span class="ph">${f.PhoneNumber}</span>
+    ${f.PropertyType?`<span class="badge">${f.PropertyType}${f.Area?" - "+f.Area:""}</span>`:""}</div>
+    <div class="acts"><button onclick="openModal(${f.ClientID})">Outcome</button><button class="p" onclick="location.href='tel:${f.PhoneNumber}'">Call Client</button></div></div>`});
+  list.innerHTML=html}
+async function openModal(id){
+  try{const d=await api("/clients?limit=200");
+    $("cust").innerHTML=d.items.map(c=>`<option value="${c.ClientID}">${c.ClientName} - ${c.PhoneNumber}</option>`).join("")}
+  catch(e){alert(e.message);return}
+  if(id)$("cust").value=id;
+  $("err").textContent="";$("notes").value="";$("when").value="";
+  document.querySelectorAll("[name=st]").forEach(r=>r.checked=false);
+  $("when").min=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+  $("ov").classList.add("on");loadHist()}
+function closeModal(){$("ov").classList.remove("on")}
+async function loadHist(){
+  try{const d=await api(`/clients/${$("cust").value}/feedback`);
+    $("hist").innerHTML="<b>Call history (newest first)</b>"+(d.items.length?d.items.map(x=>`<div>${x.FeedbackDate.slice(0,10)} - ${ST[x.Status]||x.Status}<br><small>${x.Notes||""}</small></div>`).join(""):"<div>No previous calls.</div>")}
+  catch(e){$("hist").textContent=e.message}}
+async function save(){
+  const st=document.querySelector("[name=st]:checked");
+  if(!st){$("err").textContent="Please choose a call result.";return}
+  const body={Status:st.value,Notes:$("notes").value};
+  if($("when").value){
+    if(new Date($("when").value)<=new Date()){$("err").textContent="Follow-up date and time must be in the future.";return}  // backend does not check this yet
+    const [d,t]=$("when").value.split("T");body.FollowUpDate=d;body.FollowUpTime=t}
+  try{await api(`/clients/${$("cust").value}/feedback`,{method:"POST",body:JSON.stringify(body)});closeModal();load()}
+  catch(e){$("err").textContent=e.message}}
+$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+if(token&&me)start();
+</script></body></html>
