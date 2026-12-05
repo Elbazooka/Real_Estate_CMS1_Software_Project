@@ -1,0 +1,44 @@
+﻿Issue Type,Issue ID,Summary,Description,Acceptance Criteria,Priority,Story Points,Epic Name,Epic Link,Assignee
+Epic,EPIC-1,Authentication,Employee login to the system.,,Highest,,Authentication,,
+Epic,EPIC-2,Numbers Management,"Viewing, searching, adding, updating and deleting customer numbers.",,High,,Numbers Management,,
+Epic,EPIC-3,Feedback & Follow-up,Recording call feedback and scheduling follow-ups.,,Highest,,Feedback & Follow-up,,
+Epic,EPIC-4,Notifications,Reminding the employee when a follow-up time arrives.,,Highest,,Notifications,,
+Story,US-1,Employee Login,"As an employee, I want to log in with my username and password, so that only authorized staff can access customer data.","1. Valid username and password open the home page.
+2. Invalid credentials show an error message.
+3. Empty fields cannot be submitted.",Highest,3,,Authentication,El-Baz
+Story,US-2,View Today's Numbers,"As an employee, I want to view today's list of customer phone numbers, so that I know who to call today.","1. After login, the home page shows today's numbers.
+2. Each row shows the customer name and phone number.
+3. An empty list shows a clear 'no numbers today' message.",Highest,3,,Numbers Management,Mekkawy
+Story,US-3,Add New Customer,"As an employee, I want to add a new customer with a name and phone number, so that new potential customers are available for calls.","1. Name and phone number are required.
+2. The saved customer appears immediately.
+3. Duplicate phone number is rejected.",High,3,,Numbers Management,Mekkawy
+Story,US-4,View All Customers,"As an employee, I want to view all customers, so that I can see everyone I am working with.","1. A list shows all saved customers.
+2. Each row shows name and phone.
+3. Newest customers appear first.",High,2,,Numbers Management,Mekkawy
+Story,US-5,Search Customers,"As an employee, I want to search customers by name or phone number, so that I can find a customer quickly.","1. Typing name or partial phone filters list.
+2. Results appear within 3 seconds.
+3. 'No results found' when nothing matches.",Medium,3,,Numbers Management,Mekkawy
+Story,US-6,Update Customer Information,"As an employee, I want to update customer information, so that customer data stays accurate.","1. Employee can edit name and phone.
+2. Changes saved immediately.
+3. Invalid data rejected.",Medium,2,,Numbers Management,Mekkawy
+Story,US-7,Delete Customer,"As an employee, I want to delete a customer, so that wrong or unwanted records are removed.","1. Confirmation before deleting.
+2. Customer removed after confirmation.
+3. Cancelling keeps customer unchanged.",Low,2,,Numbers Management,Mekkawy
+Story,US-8,Record Call Feedback,"As an employee, I want to record feedback after calling a customer, so that the result of every call is saved.","1. Choose status: follow-up, not interested, interested (call later), or cannot afford.
+2. Optional notes.
+3. Saved with date and time.",Highest,5,,Feedback & Follow-up,Abdallah
+Story,US-9,View Previous Call Records,"As an employee, I want to view previous call records of a customer, so that I know what was discussed before calling again.","1. Shows all previous feedback entries.
+2. Shows status, notes, and date.
+3. Newest entry first.",Medium,3,,Feedback & Follow-up,Abdallah
+Story,US-10,Schedule Follow-up Date and Time,"As an employee, I want to schedule a follow-up date and time for a customer, so that I will be reminded to call them back.","1. Select date and time.
+2. Past date/time rejected.
+3. Saved and linked to customer.",Highest,5,,Feedback & Follow-up,Abdallah
+Story,US-11,View Upcoming Follow-ups,"As an employee, I want to view my upcoming follow-ups, so that I can plan my calls.","1. Ordered by date and time.
+2. Shows name, phone, date, time.
+3. Past follow-ups excluded.",High,3,,Feedback & Follow-up,Abdallah
+Story,US-12,Receive Follow-up Notification,"As an employee, I want to receive a notification when a follow-up time arrives, so that I do not forget to call the customer.","1. Appears at scheduled date/time.
+2. Goes to employee who scheduled it.
+3. Appears within 1 minute.",Highest,8,,Notifications,El-Baz
+Story,US-13,Notification Details Display,"As an employee, I want the notification to show the customer's name and phone number, so that I can call immediately.","1. Shows customer name and phone.
+2. Shows last call notes.
+3. Clicking opens customer page.",High,3,,Notifications,El-Baz
